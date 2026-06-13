@@ -11,7 +11,11 @@ export default function RootLayout({ children }) {
     <html lang="en" className="dark">
       <body className="bg-gray-50 text-gray-900">
         <Navbar />
-        <main className="pt-20 max-w-7xl mx-auto px-2">{children}</main>
+        <main>
+          <div className="pt-20 max-w-[90%] mx-auto px-2">
+            {children}
+          </div>
+        </main>
       </body>
     </html>
   );
