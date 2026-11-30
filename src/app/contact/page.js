@@ -1,33 +1,121 @@
+
+"use client";
+
 import SectionTitle from "../../app/components/SectionTitle";
+
 import {
   Mail,
   Phone,
   MapPin,
   Send,
   SquareArrowRightExit,
-  X
+  X,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react";
-import { useState } from "react";
+
+import { useRef, useState } from "react";
+import emailjs from "@emailjs/browser";
+
 export default function Contact() {
-    const [showMap, setShowMap] = useState(false);
-    const [isSending, setIsSending] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [copied, setCopied] = useState("");
+  const [submitStatus, setSubmitStatus] = useState({
+    type: "",
+    message: "",
+  });
 
-const handleSubmit = () => {
-  setIsSending(true);
+  const formRef = useRef(null);
 
-  setTimeout(() => {
-    setIsSending(false);
-  }, 1000);
-};
+  // EMAILJS CONFIGURATION
+  const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+  const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+  const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+  // SEND EMAIL
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (isSending) return;
+
+    setSubmitStatus({
+      type: "",
+      message: "",
+    });
+
+    const form = formRef.current;
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      setSubmitStatus({
+        type: "error",
+        message: "Email configuration is missing. Please try again later.",
+      });
+      return;
+    }
+
+    try {
+      setIsSending(true);
+
+      await emailjs.sendForm(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        form,
+        {
+          publicKey: PUBLIC_KEY,
+        }
+      );
+
+      setSubmitStatus({
+        type: "success",
+        message: "Your message has been sent successfully!",
+      });
+
+      form.reset();
+
+    } catch (error) {
+      console.error("Email sending failed:", error);
+
+      setSubmitStatus({
+        type: "error",
+        message: "Unable to send your message. Please try again.",
+      });
+
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // COPY EMAIL / PHONE
+  const handleCopy = async (value, type) => {
+    try {
+      await navigator.clipboard.writeText(value);
+
+      setCopied(type);
+
+      setTimeout(() => {
+        setCopied("");
+      }, 1500);
+
+    } catch (error) {
+      console.error("Copy failed:", error);
+    }
+  };
 
   return (
     <section className="py-20">
       <SectionTitle title="Contact" />
 
-      <div className="grid lg:grid-cols-2 gap-10 ">
-        
-        {/* Left Side */}
-<div className="bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+      <div className="grid lg:grid-cols-2 gap-10">
+
+        {/* LEFT SIDE */}
+        <div className="bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+
           <h3 className="text-3xl font-bold mb-4">
             Let's Work Together
           </h3>
@@ -39,151 +127,271 @@ const handleSubmit = () => {
           </p>
 
           <div className="space-y-6">
+
+            {/* EMAIL */}
             <div className="flex items-center gap-4">
+
               <div className="bg-indigo-100 p-3 rounded-full">
                 <Mail className="text-indigo-600" />
               </div>
-              <div>
+
+              <div
+                onClick={() =>
+                  handleCopy(
+                    "mohamadhaashim006@gmail.com",
+                    "email"
+                  )
+                }
+                className="cursor-pointer"
+              >
                 <h4 className="font-semibold">Email</h4>
+
                 <p className="text-gray-500">
-                  yourmail@gmail.com
+                  mohamadhaashim006@gmail.com
                 </p>
+
+                {copied === "email" && (
+                  <span className="text-green-500 text-sm">
+                    Copied!
+                  </span>
+                )}
               </div>
+
             </div>
 
+            {/* PHONE */}
             <div className="flex items-center gap-4">
+
               <div className="bg-indigo-100 p-3 rounded-full">
                 <Phone className="text-indigo-600" />
               </div>
-              <div>
+
+              <div
+                onClick={() =>
+                  handleCopy("+91 7639745337", "phone")
+                }
+                className="cursor-pointer"
+              >
                 <h4 className="font-semibold">Phone</h4>
+
                 <p className="text-gray-500">
-                  +91 98765 43210
+                  +91 7639745337
                 </p>
+
+                {copied === "phone" && (
+                  <span className="text-green-500 text-sm">
+                    Copied!
+                  </span>
+                )}
               </div>
+
             </div>
 
+            {/* LOCATION */}
             <div className="flex items-center gap-4">
+
               <div className="bg-indigo-100 p-3 rounded-full">
                 <MapPin className="text-indigo-600" />
               </div>
+
               <div>
                 <h4 className="font-semibold">Location</h4>
+
                 <p className="text-gray-500">
-                  Mayiladuthurai, Tamil Nadu
+                  Manigramam, Tamil Nadu
                 </p>
               </div>
-            </div>
-          </div>
-         <div className="pt-4">
-          <button
-            onClick={() => setShowMap(true)}
-            className="group mt-6 px-6 py-3 rounded-xl text-white font-semibold bg-gradient-to-r from-[#fba85a] to-[#f87295] shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 flex items-center justify-center min-w-[160px]"
-          >
-            {/* Text */}
-            <span className="transition-all duration-300 group-hover:opacity-0 group-hover:scale-75">
-              Open Map →
-            </span>
 
-            {/* Icon */}
-            <MapPin
-              size={22}
-              className="absolute opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
-            />
-          </button>
+            </div>
+
+          </div>
+
+          {/* MAP BUTTON */}
+          <div className="pt-4">
+
+            <button
+              type="button"
+              onClick={() => setShowMap(true)}
+              className="group relative mt-6 px-6 py-3 rounded-xl text-white font-semibold bg-gradient-to-r from-[#fba85a] to-[#f87295] shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 flex items-center justify-center min-w-[160px]"
+            >
+              <span className="transition-all duration-300 group-hover:opacity-0 group-hover:scale-75">
+                Open Map →
+              </span>
+
+              <MapPin
+                size={22}
+                className="absolute opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
+              />
+            </button>
+
+          </div>
+
         </div>
-        </div>
-    
-        {/* Right Side Form */}
+
+        {/* RIGHT SIDE FORM */}
         <div className="bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
-          <form className="space-y-5">
+
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            className="space-y-5"
+          >
+
+            {/* NAME */}
             <div>
               <label className="block mb-2 font-medium">
-                Your Name
+                Your Good Name
               </label>
+
               <input
                 type="text"
+                name="from_name"
                 placeholder="Enter your name"
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
                 className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#f87295] focus:border-[#fba85a] transition-all duration-300"
               />
             </div>
 
+            {/* EMAIL */}
             <div>
               <label className="block mb-2 font-medium">
                 Email Address
               </label>
+
               <input
                 type="email"
+                name="from_email"
                 placeholder="Enter your email"
+                required
+                maxLength={254}
+                autoComplete="email"
                 className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#f87295] focus:border-[#fba85a] transition-all duration-300"
               />
             </div>
 
+            {/* MESSAGE */}
             <div>
               <label className="block mb-2 font-medium">
                 Message
               </label>
+
               <textarea
+                name="message"
                 rows={6}
                 placeholder="Write your message..."
-               className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#f87295] focus:border-[#fba85a] transition-all duration-300"
+                required
+                minLength={10}
+                maxLength={3000}
+                className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-[#f87295] focus:border-[#fba85a] transition-all duration-300 resize-none"
               />
             </div>
 
-           <button
-  type="button"
-  onClick={handleSubmit}
-  className="relative overflow-hidden w-full flex items-center justify-center bg-gradient-to-r from-[#fba85a] to-[#f87295] text-white py-3 rounded-xl font-semibold hover:scale-105 transition duration-300"
->
-  {/* Button Text */}
-  <span className={`${isSending ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}>
-    Send Message
-  </span>
+            {/* STATUS MESSAGE */}
+            {submitStatus.message && (
+              <div
+                className={`flex items-center gap-2 p-3 rounded-xl text-sm ${
+                  submitStatus.type === "success"
+                    ? "bg-green-100 text-green-700"
+                    : "bg-red-100 text-red-700"
+                }`}
+                role="status"
+                aria-live="polite"
+              >
+                {submitStatus.type === "success" ? (
+                  <CheckCircle size={18} />
+                ) : (
+                  <AlertCircle size={18} />
+                )}
 
-  {/* Flying Icon */}
-  <Send
-  size={20}
-  className={`transition-all duration-1000 ease-in-out ${
-    isSending
-      ? "translate-x-[180px] -translate-y-8 opacity-0"
-      : "translate-x-1 opacity-100"
-  }`}
-/>
-</button>
+                <span>{submitStatus.message}</span>
+              </div>
+            )}
+
+            {/* SEND BUTTON */}
+            <button
+              type="submit"
+              disabled={isSending}
+              className="relative overflow-hidden w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#fba85a] to-[#f87295] text-white py-3 rounded-xl font-semibold hover:scale-[1.02] transition duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
+            >
+
+              <span
+                className={`transition-all duration-300 ${
+                  isSending
+                    ? "opacity-0 -translate-y-4"
+                    : "opacity-100"
+                }`}
+              >
+                Send Message
+              </span>
+
+              <Send
+                size={20}
+                className={`absolute transition-all duration-700 ease-in-out ${
+                  isSending
+                    ? "translate-x-[180px] -translate-y-8 opacity-0"
+                    : "translate-x-0 opacity-100"
+                }`}
+              />
+
+              {isSending && (
+                <span className="absolute animate-pulse">
+                  Sending...
+                </span>
+              )}
+
+            </button>
+
           </form>
+
         </div>
+
       </div>
-       {showMap && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs">
-          <div className="relative bg-white rounded-2xl shadow-2xl w-[90%] max-w-4xl overflow-hidden">
 
-           <button
-  onClick={() => setShowMap(false)}
-  className="group absolute top-4 right-4 z-10 bg-red-500 text-white px-3 py-1 rounded-lg flex items-center justify-center overflow-hidden transition-all duration-300 hover:bg-red-600"
->
-  <span className="transition-all duration-300 group-hover:opacity-0">
-    <X
-      size={18}
-      className="w-5 h-6"
-      />
-  </span>
+      {/* MAP MODAL */}
+      {showMap && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          onClick={() => setShowMap(false)}
+        >
 
-  <SquareArrowRightExit
-    size={18}
-    className="absolute opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300"
-  />
-</button>
+          <div
+            className="relative bg-white rounded-2xl shadow-2xl w-[90%] max-w-4xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <button
+              type="button"
+              onClick={() => setShowMap(false)}
+              aria-label="Close map"
+              className="group absolute top-4 right-4 z-10 bg-red-500 text-white px-3 py-2 rounded-lg flex items-center justify-center overflow-hidden transition-all duration-300 hover:bg-red-600"
+            >
+              <span className="transition-all duration-300 group-hover:opacity-0">
+                <X size={20} />
+              </span>
+
+              <SquareArrowRightExit
+                size={18}
+                className="absolute opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300"
+              />
+            </button>
 
             <iframe
-              src="https://www.google.com/maps?q=Mayiladuthurai,Tamil%20Nadu&output=embed"
+              title="Google Maps location"
+              src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d307.907207878161!2d79.81284457677417!3d11.160738236869836!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sin!4v1782677638081!5m2!1sen!2sin"
               width="100%"
               height="500"
               style={{ border: 0 }}
               allowFullScreen
               loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
             />
+
           </div>
-                </div>
+
+        </div>
       )}
 
     </section>

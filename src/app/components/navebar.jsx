@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { SettingsButton, SettingsPanel } from "./SettingsMenu";
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
@@ -16,6 +17,10 @@ export default function Navbar() {
 
   // mobile menu
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // settings panel (theme + font size)
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
 
   useEffect(() => {
@@ -60,10 +65,21 @@ export default function Navbar() {
       setActiveSection(current);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    // Throttle to one measurement per frame (scroll can fire many times per frame)
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        handleScroll();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", handleResize);
     };
   }, []);
@@ -83,6 +99,7 @@ export default function Navbar() {
       {/* Navbar Container */}
       <div
         className={`
+          app-nav
           flex items-center
           bg-white/80 backdrop-blur-xl
           shadow-xl border border-white/30
@@ -199,23 +216,48 @@ export default function Navbar() {
                 />
               </a>
             ))}
+
+            <SettingsButton
+              open={settingsOpen}
+              onClick={() => {
+                setSettingsOpen((v) => !v);
+                setMobileOpen(false);
+              }}
+            />
           </div>
         )}
 
         {/* ================= MOBILE BUTTON ================= */}
         {!isDesktop && (
-          <button
-            className="ml-auto text-gray-800"
-            onClick={() => setMobileOpen(!mobileOpen)}
-          >
-            {mobileOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <SettingsButton
+              open={settingsOpen}
+              className={`transition-opacity duration-700 ${showMenu ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              onClick={() => {
+                setSettingsOpen((v) => !v);
+                setMobileOpen(false);
+              }}
+            />
+            <button
+              className="grid h-9 w-9 cursor-pointer place-items-center text-gray-800"
+              aria-label="Toggle menu"
+              onClick={() => {
+                setMobileOpen(!mobileOpen);
+                setSettingsOpen(false);
+              }}
+            >
+              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         )}
       </div>
 
+      {/* ================= SETTINGS PANEL ================= */}
+      <SettingsPanel open={settingsOpen} onClose={closeSettings} />
+
       {/* ================= MOBILE MENU ================= */}
       {!isDesktop && mobileOpen && (
-        <div className="mt-3 w-[75vw] mx-auto bg-white/90 backdrop-blur-xl shadow-xl rounded-2xl p-4">
+        <div className="app-nav-menu mt-3 w-[75vw] mx-auto bg-white/90 backdrop-blur-xl shadow-xl rounded-2xl p-4">
           <div className="flex flex-col gap-4">
             {navItems.map((item, index) => (
               <a

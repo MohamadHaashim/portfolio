@@ -1,12 +1,434 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState,useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import project from '../../../public/task.png'
-import deficulties from '../../../public/difficulty.png'
-import tech from '../../../public/service.png'
-import Lenis from "lenis";
-import {X,DoorOpen,NotebookText,ShieldAlert,Lightbulb,Zap,Crown  } from "lucide-react"
+import {
+  X,
+  NotebookText,
+  ShieldAlert,
+  Lightbulb,
+  Zap,
+  ChessKing,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  CalendarDays,
+  MapPin,
+} from "lucide-react";
+
+const DETAIL_TABS = [
+  { id: 0, label: "Overview", icon: NotebookText },
+  { id: 1, label: "Challenges", icon: ShieldAlert },
+  { id: 2, label: "Solution", icon: Lightbulb },
+];
+
+/* ───────────────────────── Project popup ───────────────────────── */
+function ProjectModal({
+  onClose,
+  title,
+  desc,
+  date,
+  Location,
+  image = [],
+  logo,
+  technologies,
+  difficuties,
+  Solution,
+  application,
+  responsibilities,
+}) {
+  const [step, setStep] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const closeRef = useRef(null);
+  const thumbRefs = useRef([]);
+  const total = image.length;
+
+  const go = useCallback(
+    (dir) => setIndex((i) => (total ? (i + dir + total) % total : 0)),
+    [total]
+  );
+
+  // keyboard: Esc closes (zoom first), arrows browse
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        zoom ? setZoom(false) : onClose();
+      } else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom, onClose, go]);
+
+  // focus the close button on open, hand focus back to the trigger on close
+  useEffect(() => {
+    const previous = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => previous?.focus?.({ preventScroll: true });
+  }, []);
+
+  // keep the active thumbnail in view
+  useEffect(() => {
+    thumbRefs.current[index]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [index]);
+
+  const swipe = (_, info) => {
+    if (info.offset.x < -60) go(1);
+    else if (info.offset.x > 60) go(-1);
+  };
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} project details`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+      data-lenis-prevent
+    >
+      <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" />
+
+      <motion.div
+        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, y: 36, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.97 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="relative flex h-[94svh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:h-[90svh] lg:h-[84svh]"
+      >
+        {/* Header */}
+        <header className="relative flex items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
+          <Image
+            src={logo}
+            alt=""
+            width={48}
+            height={48}
+            className="h-11 w-11 shrink-0 rounded-lg object-cover sm:h-12 sm:w-12"
+          />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-lg font-semibold text-gray-900 sm:text-xl">{title}</h2>
+            <p className="truncate text-xs text-gray-500 sm:text-sm">{application}</p>
+             
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500">
+                {date && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={15} className="text-[#f87295]" />
+                    {date}
+                  </span>
+                )}
+                {Location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} className="text-[#f87295]" />
+                    {Location}
+                  </span>
+                )}
+              </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close project"
+            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
+          >
+            <X size={20} />
+          </button>
+
+          <span className="absolute bottom-0 left-0 h-px w-full bg-gray-200" />
+          <motion.span
+            initial={{ width: 0 }}
+            animate={{ width: "100%" }}
+            transition={{ duration: 1, ease: "easeInOut" }}
+            className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#fba85a] to-[#f87295]"
+          />
+        </header>
+
+        {/* Body: on phones everything scrolls together, on desktop each column scrolls on its own */}
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto lg:overflow-hidden ${
+            total ? "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]" : ""
+          }`}
+        >
+          {/* Gallery */}
+          {total > 0 && (
+            <section className="flex flex-col gap-3 p-3 sm:p-5 lg:h-full lg:min-h-0" aria-label={`${title} screenshots`}>
+              <div className="relative h-[40svh] min-h-[230px] overflow-hidden rounded-xl bg-gray-100 lg:h-auto lg:min-h-0 lg:flex-1">
+                
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={index}
+                    className="absolute inset-0 cursor-grab active:cursor-grabbing"
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    drag={total > 1 ? "x" : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.25}
+                    onDragEnd={swipe}
+                  >
+                    <Image
+                      src={image[index]}
+                      alt={`${title} screenshot ${index + 1} of ${total}`}
+                      fill
+                      sizes="(min-width: 1024px) 56vw, 94vw"
+                      draggable={false}
+                      className="select-none object-contain p-1"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                {total > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => go(-1)}
+                      aria-label="Previous image"
+                      className="absolute left-2 top-1/2 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-black/45 text-white backdrop-blur transition-colors hover:bg-black/70"
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go(1)}
+                      aria-label="Next image"
+                      className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-black/45 text-white backdrop-blur transition-colors hover:bg-black/70"
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                  </>
+                )}
+
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+                  {index + 1} / {total}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoom(true)}
+                  aria-label="View image full screen"
+                  className="absolute bottom-2 right-2 grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
+                >
+                  <Maximize2 size={16} />
+                </button>
+              </div>
+
+              {/* Every image of the project as a thumbnail */}
+              {total > 1 && (
+                <div className="flex shrink-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+                  {image.map((img, i) => (
+                    <button
+                      key={i}
+                      ref={(el) => {
+                        thumbRefs.current[i] = el;
+                      }}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      aria-label={`Show image ${i + 1}`}
+                      aria-current={i === index}
+                      className={`relative h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100 ring-2 transition-all sm:h-16 sm:w-24 ${
+                        i === index
+                          ? "ring-[#f87295] opacity-100"
+                          : "ring-transparent opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <Image src={img} alt="" fill sizes="96px" className="object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Details */}
+          <section className="flex min-w-0 flex-col lg:h-full lg:min-h-0 lg:border-l lg:border-gray-200">
+            <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-5">
+             
+
+              <div role="tablist" aria-label="Project details" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
+                {DETAIL_TABS.map((t) => {
+                  const Icon = t.icon;
+                  const active = step === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setStep(t.id)}
+                      className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors sm:text-sm ${
+                        active ? "text-gray-900" : "text-gray-500 hover:text-gray-800"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={`project-tab-${title}`}
+                          className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <Icon size={15} className={active ? "text-[#ff6b9d]" : ""} />
+                        {t.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="px-4 pb-6 pt-4 sm:px-6 lg:flex-1 lg:min-h-0 lg:overflow-y-auto" data-lenis-prevent>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                >
+                  {step === 0 && (
+                    <div>
+                      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                        <NotebookText className="text-[#ff6b9d]" />
+                        <span>Project Overview</span>
+                      </h3>
+                      <p className="leading-7 text-gray-700" style={{ whiteSpace: "pre-line" }}>
+                        {desc}
+                      </p>
+                    </div>
+                  )}
+
+                  {step === 1 && (
+                    <div>
+                      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                        <ShieldAlert className="text-[#ff6b9d]" />
+                        <span>Challenges Faced</span>
+                      </h3>
+                      <p className="leading-7 text-gray-600" style={{ whiteSpace: "pre-line" }}>
+                        {difficuties}
+                      </p>
+                      <h3 className="mb-3 mt-8 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                        <ChessKing className="text-[#ff6b9d]" />
+                        <span>My Roles and Responsibilities</span>
+                      </h3>
+                      <p className="leading-7 text-gray-600" style={{ whiteSpace: "pre-line" }}>
+                        {responsibilities}
+                      </p>
+                    </div>
+                  )}
+
+                  {step === 2 && (
+                    <div>
+                      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                        <Lightbulb className="text-[#ff6b9d]" />
+                        <span>Solution</span>
+                      </h3>
+                      <p className="leading-7 text-gray-600" style={{ whiteSpace: "pre-line" }}>
+                        {Solution}
+                      </p>
+
+                      {technologies?.length > 0 && (
+                        <div className="mt-8">
+                          <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                            <Zap className="text-[#ff6b9d]" />
+                            <span>Technologies</span>
+                          </h3>
+                          <div className="flex flex-wrap gap-2.5">
+                            {technologies.map((t, i) => (
+                              <span
+                                key={i}
+                                className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pl-1.5 pr-3.5 text-sm font-medium text-gray-700"
+                              >
+                                <Image src={t.icon} alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-full object-cover" />
+                                {t.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </section>
+        </div>
+      </motion.div>
+
+      {/* Full-screen image view */}
+      <AnimatePresence>
+        {zoom && total > 0 && (
+          <motion.div
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 p-3 sm:p-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setZoom(false);
+            }}
+          >
+            <div className="relative h-full w-full">
+              <Image
+                src={image[index]}
+                alt={`${title} screenshot ${index + 1} of ${total}`}
+                fill
+                sizes="100vw"
+                quality={90}
+                className="object-contain"
+              />
+            </div>
+            <button
+              type="button"
+              aria-label="Close full screen"
+              className="absolute right-3 top-3 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            >
+              <X size={20} />
+            </button>
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    go(-1);
+                  }}
+                  className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    go(1);
+                  }}
+                  className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/* ───────────────────────── Project card ───────────────────────── */
 export default function ProjectCard({
   title,
   desc,
@@ -26,73 +448,50 @@ export default function ProjectCard({
   application,
   responsibilities,
 }) {
-  console.log(technologies?.[0],"project card tech");
   const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const handleOpenPopup = () => setIsOpen(true);
-  const handleClosePopup = () => setIsOpen(false);
-  // window.lenis = Lenis;
-  const handleClick = () => {
-    setStep((prev) => (prev < 2 ? prev + 1 : 0));
-  };
+  const handleClosePopup = useCallback(() => setIsOpen(false), []);
 
-  // const handleFlip = (e) => {
-  //   e.stopPropagation();
+  useEffect(() => setMounted(true), []);
 
-  //   setImgIndex((prev) => (prev + 1) % image.length);
-  // };
-  
-useEffect(() => {
-  if (isOpen) {
-    window.lenisInstance?.stop();
+  // Pause page scrolling while the popup is open
+  useEffect(() => {
+    if (isOpen) {
+      window.lenisInstance?.stop();
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      window.lenisInstance?.start();
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    }
 
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-  } else {
-    window.lenisInstance?.start();
-
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
-  }
-
-  return () => {
-    window.lenisInstance?.start();
-
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
-  };
-}, [isOpen]);
-
-useEffect(() => {
-  const checkMobile = () => {
-    setIsMobile(window.innerWidth < 640);
-  };
-
-  checkMobile();
-  window.addEventListener("resize", checkMobile);
-
-  return () => window.removeEventListener("resize", checkMobile);
-}, []);
+    return () => {
+      window.lenisInstance?.start();
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    };
+  }, [isOpen]);
 
   return (
     <>
       {/* Card */}
       <motion.div
-        className={`p-6 bg-white rounded-xl shadow-md transition duration-300 ${isBlurred ? "blur-sm opacity-60" : "opacity-100"
+        className={`group relative overflow-hidden p-5 sm:p-6 bg-white rounded-xl shadow-md hover:shadow-2xl hover:-translate-y-2 border border-transparent hover:border-[#f87295]/40 transition-all duration-300 ${isBlurred ? "md:blur-sm md:opacity-60" : "opacity-100"
           }`}
         initial={{ opacity: 0, y: -50 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.5 }}
-        transition={{ duration: 0.6, delay: index * 0.3 }}
+        viewport={{ once: false, amount: 0.25 }}
+        transition={{ duration: 0.6, delay: (index % 3) * 0.15 }}
         onHoverStart={onHoverStart}
         onHoverEnd={onHoverEnd}
       >
-        <div className="flex justify-between items-start">
-          <div>
-            <h3 className="text-xl font-bold">{title}</h3>
+        <span className="absolute top-0 left-0 h-1 w-0 group-hover:w-full bg-gradient-to-r from-[#fba85a] to-[#f87295] transition-all duration-500" />
+        <div className="flex justify-between items-start gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg sm:text-xl font-bold break-words">{title}</h3>
             <p className="text-sm text-gray-500">{application}</p>
           </div>
 
@@ -101,7 +500,7 @@ useEffect(() => {
             alt={title}
             width={64}
             height={64}
-            className="rounded object-cover"
+            className="rounded object-cover shrink-0 group-hover:scale-110 transition-transform duration-300"
           />
         </div>
 
@@ -109,523 +508,36 @@ useEffect(() => {
 
         <button
           onClick={handleOpenPopup}
-          className="text-indigo-600 mt-3 inline-block font-medium hover:underline"
+          className="text-indigo-600 mt-3 inline-block font-medium hover:underline cursor-pointer"
         >
           View Project →
         </button>
       </motion.div>
 
-      {/* Modal */}
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-md flex items-center justify-center z-50"
-        onWheel={(e) => e.stopPropagation()}
-        onTouchMove={(e) => e.stopPropagation()}
-        >
-          
-          <motion.div
-           onClick={(e) => e.stopPropagation()}
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white rounded-2xl shadow-2xl
-              w-[95vw] sm:w-[92vw] md:w-[90vw] lg:w-[88vw] xl:max-w-7xl
-              h-[90vh] sm:h-[88vh] md:h-[85vh] lg:h-[80vh]
-              p-4 sm:p-5 md:p-6 lg:p-8
-              pointer-events-auto overflow-hidden"
-          >
-            {/* Header */}
-            <div className="
-            relative
-            flex
-            flex-col
-            sm:flex-row
-            gap-2
-            mb-4
-            pb-3">
-  
-  {/* Normal Border */}
-          <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gray-200"></div>
-
-          {/* Animated Border */}
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: "100%" }}
-            transition={{
-              duration: 1,
-              ease: "easeInOut"
-            }}
-            className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#fba85a] to-[#f87295]"
-          />
-
-          {/* Content */}
-          <div className="flex justify-between">
-          <h2 className="flex items-center gap-1 text-xl sm:text-2xl font-semibold">
-   <Image
-            src={logo}
-            alt={title}
-            width={64}
-            height={64}
-            className="rounded object-cover"
-          />
-  <span>{title}</span>
-</h2>
-
-          <div className="text-right">
-            <p className="text-sm text-gray-600">{date}</p>
-            <p className="text-sm text-gray-600">{Location}</p>
-          </div>
-          {isMobile &&
-          <button onClick={handleClosePopup}>
-          <span><X
-      size={16}
-      className="w-5 h-6"
-      /></span>
-      </button>
-          }
-        </div>
-        </div>
-
-        {isMobile && (
-  <div
-    className="
-      w-full
-      bg-white
-      rounded-2xl
-      mb-4
-    "
-  >
-   
-    <div
-    className={`
-    bg-white rounded-2xl flex-shrink-0
-    ${isMobile
-      ? "w-full pt-2 mb-4"
-      : "w-[60px] sm:w-[70px] md:w-[80px] lg:w-[90px] xl:w-[120px] pt-10"
-    }
-  `}
-  >
-    <motion.div
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-     animate={{
-  width: isMobile ? "100%" : isHovered ? 160 : 70,
-}}
-      transition={{ duration: 0.3 }}
-      className="overflow-hidden self-end"
-    >
-      <div
-        className={`
-    flex
-    ${isMobile ? "flex-row justify-center gap-4" : "flex-col gap-10"}
-  `}
-  style={!isMobile ? { marginLeft: "21px" } : {}}
-      >
-        {/* Description */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(0);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 0
-              ? "text-gray-800 bg-gradient-to-r from-[#fff3e8] to-[#ffeef5] border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={project}
-            alt="Project"
-            width={20}
-            height={20}
-          />
-          {isHovered && <span>Description</span>}
-        </button>
-
-        {/* Difficulties */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(1);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 1
-              ? "text-gray-800 bg-gradient-to-r from-[#fff3e8] to-[#ffeef5] border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={deficulties}
-            alt="Difficulties"
-            width={20}
-            height={20}
-          />
-          {isHovered && <span>Difficulties</span>}
-        </button>
-
-        {/* Technologies */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(2);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 2
-              ? "text-gray-800 bg-gradient-to-r from-[#fff3e8] to-[#ffeef5] border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={tech}
-            alt="Technologies"
-            width={20}
-            height={20}
-          />
-          {isHovered && <span>Technologies</span>}
-        </button>
-      </div>
-    </motion.div>
-  </div>
-  </div>
-)}
-
-    
-            {/* Main Content */}
-<div
-  // onClick={handleClick}
-   className={`
-    ${isMobile ? "flex flex-col" : "flex"}
-    gap-4 lg:gap-6
-    h-[calc(100%-110px)]
-    overflow-hidden
-  `}
->
-  {/* Left Images */}
-  {!isMobile && (
-  <div
-    className="
-    w-[140px]
-      md:w-[140px]
-      lg:w-[180px]
-      h-full
-      overflow-y-auto
-       overflow-x-visible
-      flex-shrink-0
-      [scrollbar-width:none]
-    "
-    onWheel={(e) => e.stopPropagation()}
-  >
-    <AnimatePresence mode="wait">
-      <motion.div className="cursor-pointer">
-        {image.map((img, index) => (
-          <Image
-            key={index}
-            src={img}
-            alt={`${title}-${index}`}
-            width={150}
-            height={150}
-            className="
-              w-full
-              h-auto
-              rounded-xl
-              object-contain
-              mb-4
-             hover:scale-125 transition-all duration-700 ease-in-out  hover:z-[999]
-    relative
-            "
-          />
-        ))}
-      </motion.div>
-    </AnimatePresence>
-  </div>
-  )}
-
-  {/* Center Content */}
-  <AnimatePresence mode="wait">
-    <motion.div
-      key={step}
-      initial={{ x: 80, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -80, opacity: 0 }}
-      transition={{
-        duration: 0.45,
-        ease: "easeInOut",
-      }}
-      className="flex items-center w-[99%] overflow-hidden"
-    >
-      <div className="h-full pt-5 overflow-y-auto">
-        {step === 0 && (
-  <div>
-    <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900 mb-3">
-       {/* <div className="bg-gradient-to-r from-[#fff3e8] to-[#ffeef5] p-2 rounded-lg"> */}
-    <NotebookText className="text-[#ff6b9d]" />
-  {/* </div> */}
-      <span>Project Overview</span>
-    </h3>
-
-    <p
-      className="text-gray-700 leading-7"
-      style={{ whiteSpace: "pre-line" }}
-    >
-      {desc}
-    </p>
-  </div>
-)}
-
-        {step === 1 && (
-          <div>
-          <h3 className="flex items-center gap-1 text-lg font-semibold text-gray-900 mb-3">
-            <ShieldAlert className="text-[#ff6b9d]" />
-            <span>Challenges Faced</span>
-              </h3>
-          <p className="text-gray-500 leading-7"
-            style={{ whiteSpace: "pre-line" }}
-          >
-            {difficuties}
-          </p>
-         <h3 className="flex items-center gap-1 text-lg font-semibold text-gray-900 mt-10">
-            <Crown   className="text-[#ff6b9d]" />
-            <span>My Roles and Responsibilities</span>
-          </h3>
-          <p className="text-gray-500 leading-7"
-          style={{ whiteSpace: "pre-line" }}
-          >
-        {responsibilities}
-          </p>
-          </div>
+      {/* Popup (portaled to <body> so no parent transform can offset it) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && (
+              <ProjectModal
+                key="project-modal"
+                onClose={handleClosePopup}
+                title={title}
+                desc={desc}
+                date={date}
+                Location={Location}
+                image={image}
+                logo={logo}
+                technologies={technologies}
+                difficuties={difficuties}
+                Solution={Solution}
+                application={application}
+                responsibilities={responsibilities}
+              />
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-
-        {step === 2 && (
-          <div className="">
-          <h3 className="flex items-center gap-1 text-lg font-semibold text-gray-900 mb-3">
-            <Lightbulb className="text-[#ff6b9d]" />
-            <span>Solution</span>
-          </h3>
-          <p className="text-gray-500 leading-7"
-          style={{ whiteSpace: "pre-line" }}
-          >
-        {Solution}
-          </p>
-          <div className="mt-10">
-          <h3 className="flex items-center gap-1 text-lg font-semibold text-gray-900 mb-3">
-            <Zap  className="text-[#ff6b9d]" />
-            <span>Technologies</span>
-          </h3>
-          {/* <p className="text-gray-500 leading-7"
-          style={{ whiteSpace: "pre-line" }}
-          >
-        {technologies}
-          </p> */}
-
-         <div className="flex gap-6">
-  {technologies?.map((tech, index) => (
-    <div key={index} className="relative group">
-      <Image
-        src={tech.icon}
-        alt={tech.name}
-        width={40}
-        height={40}
-        className="cursor-pointer transition-transform duration-300 group-hover:scale-110"
-      />
-
-      {/* Tooltip */}
-      <div
-        className={`
-          absolute
-          bottom-full
-          mb-3
-          whitespace-nowrap
-          rounded-lg
-          bg-white
-          px-3
-          py-1.5
-          text-sm
-          font-medium
-          text-gray-700
-          shadow-lg
-          border
-          border-gray-200
-          opacity-0
-          invisible
-          translate-y-2
-          transition-all
-          duration-300
-          ease-out
-          group-hover:opacity-100
-          group-hover:visible
-          group-hover:translate-y-0
-          z-[9999]
-
-          ${index === 0
-            ? "left-0 translate-x-0"
-            : "left-1/2 -translate-x-1/2"
-          }
-        `}
-      >
-        {tech.name}
-
-        {/* Arrow */}
-        <div
-          className={`
-            absolute
-            top-full
-            w-3
-            h-3
-            bg-white
-            border-r
-            border-b
-            border-gray-200
-            rotate-45
-            -mt-[6px]
-
-            ${index === 0
-              ? "left-4"
-              : "left-1/2 -translate-x-1/2"
-            }
-          `}
-        />
-      </div>
-    </div>
-  ))}
-</div>
-
-           
-</div>
-          </div>
-        )}
-      </div>
-    </motion.div>
-  </AnimatePresence>
-
-  {/* Right Menu */}
-  {!isMobile && (
-  <div
-    className={"w-56 bg-white rounded-2xl pt-10 mt-15 flex flex-col justify-between"}
-  >
-    <motion.div
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-     animate={{
-  width: isMobile ? "100%" : isHovered ? 160 : 70,
-}}
-      transition={{ duration: 0.3 }}
-      className="overflow-hidden self-end"
-    >
-      <div
-        className={`
-    flex
-    ${isMobile ? "flex-row justify-center gap-4" : "flex-col gap-10"}
-  `}
-  style={!isMobile ? { marginLeft: "21px" } : {}}
-      >
-        {/* Description */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(0);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 0
-              ? "text-gray-800  bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={project}
-            alt="Project"
-            width={22}
-            height={22}
-          />
-          {isHovered && <span className="text-sm">Description</span>}
-        </button>
-
-        {/* Difficulties */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(1);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 1
-              ? "text-gray-800  bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={deficulties}
-            alt="Difficulties"
-            width={22}
-            height={22}
-          />
-          {isHovered && <span className="text-sm">Difficulties</span>}
-        </button>
-
-        {/* Technologies */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setStep(2);
-          }}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-all ${
-            step === 2
-              ? "text-gray-800 bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 border-l-4 border-[#de8ca9] font-semibold"
-              : "text-gray-400 hover:bg-gray-50"
-          }`}
-        >
-          <Image
-            src={tech}
-            alt="Technologies"
-            width={22}
-            height={22}
-          />
-          {isHovered && <span className="text-sm">Technologies</span>}
-        </button>
-      </div>
-    </motion.div>
-  </div>
-  )}
-</div>
- {!isMobile && (
-<div className="md:mb-11 flex justify-end">
-  <button
-    onClick={handleClosePopup}
-    className="
-      group
-      relative
-      flex items-center justify-center
-      bg-gradient-to-r from-[#fba85a] to-[#f87295]
-      text-white
-      px-6
-      py-2.5
-      rounded-lg
-      hover:bg-gradient-to-r from-[#fba85a] to-[#f87295]
-      transition-all duration-300
-      overflow-hidden
-    "
-  >
-    {/* Text */}
-    <span className="transition-all duration-300 group-hover:opacity-0">
-      Close
-    </span>
-
-    {/* Icon */}
-    <DoorOpen 
-      size={20}
-      className="
-        absolute
-        opacity-0
-        scale-50
-        transition-all duration-300
-        group-hover:opacity-100
-        group-hover:scale-100
-      "
-    />
-  </button>
-</div>
- )}
-          </motion.div>
-        </div>
-      )}
-
     </>
   );
 }

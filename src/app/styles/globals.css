@@ -7,8 +7,24 @@
   color: white;
 } */
 
-html {
-  scroll-behavior: smooth;
+/* Smooth scrolling is handled by Lenis (components/smoothscrolling.jsx).
+   Native `scroll-behavior: smooth` is intentionally NOT set: it fights Lenis
+   and causes stutter. Lenis' recommended base rules follow. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 @keyframes floating {
