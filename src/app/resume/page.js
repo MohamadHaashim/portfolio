@@ -312,6 +312,8 @@ export default function Resume() {
     };
   }, []);
 
+  const BASE_PATH = process.env.NODE_ENV === "production" ? "/profolio" : "";
+
   return (
     <section
       ref={resumeSectionRef}
@@ -334,13 +336,23 @@ export default function Resume() {
               loop
               muted
               playsInline
-              preload="auto"
-              className="h-full w-full object-cover motion-reduce:hidden"
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+              aria-hidden="true"
             >
-              <source src={studies[0].video} type="video/mp4" />
+              <source
+                src={
+                  studies[0]?.video?.startsWith("http")
+                    ? studies[0].video
+                    : `${BASE_PATH}${studies[0]?.video?.startsWith("/")
+                        ? studies[0].video
+                        : `/${studies[0]?.video || ""}`}`
+                }
+                type="video/mp4"
+              />
             </video>
 
-            <div className="absolute inset-0 bg-slate-950/70" />
+            <div className="absolute inset-0 bg-slate-950/70 pointer-events-none" />
           </div>
         </div>
       )}
