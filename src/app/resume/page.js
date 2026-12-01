@@ -17,10 +17,11 @@ import edisonawardslogo from "../../../public/Edisonawaredslogo.webp";
 import provetlogo from "../../../public/provetlogo.png";
 import Adsautomationlogo from "../../../public/ADSAUTOMATION.png";
 import adminportallogo from "../../../public/ADMINPORTALlogo.png";
+import { withBase } from "../../lib/basePath";
 // import mohdhaashim from "../../../public/Mohamad_Haashim_01.pdf"
 
 /* Resume PDF */
-const RESUME_FILE = `${process.env.NODE_ENV === "production" ? "/portfolio" : ""}/Mohamad_Haashim_01.pdf`;
+const RESUME_FILE = withBase("/Mohamad_Haashim_01.pdf");
 const RESUME_DOWNLOAD_NAME = "Mohamad-Haashim-Resume.pdf";
 
 export default function Resume() {
@@ -312,7 +313,6 @@ export default function Resume() {
     };
   }, []);
 
-  const BASE_PATH = process.env.NODE_ENV === "production" ? "/profolio" : "";
 
   return (
     <section
@@ -341,13 +341,7 @@ export default function Resume() {
               aria-hidden="true"
             >
               <source
-                src={
-                  studies[0]?.video?.startsWith("http")
-                    ? studies[0].video
-                    : `${BASE_PATH}${studies[0]?.video?.startsWith("/")
-                        ? studies[0].video
-                        : `/${studies[0]?.video || ""}`}`
-                }
+                src={withBase(studies[0]?.video || "")}
                 type="video/mp4"
               />
             </video>
@@ -578,7 +572,7 @@ export default function Resume() {
                         : "none",
                   }}
                 >
-                  <source src={study.video} type="video/mp4" />
+                  <source src={withBase(study.video)} type="video/mp4" />
                 </video>
               </div>
 
@@ -698,7 +692,7 @@ export default function Resume() {
                           : "none",
                     }}
                   >
-                    <source src={study.video} type="video/mp4" />
+                    <source src={withBase(study.video)} type="video/mp4" />
                   </video>
                 </div>
               </div>

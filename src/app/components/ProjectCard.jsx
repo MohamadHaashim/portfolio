@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { withBase } from "../../lib/basePath";
 import {
   X,
   NotebookText,
@@ -496,10 +497,7 @@ export default function ProjectCard({
     }
 
     // Local development and GitHub Pages
-    const basePath =
-      process.env.NODE_ENV === "production" ? "/profolio" : "";
-
-    return `${basePath}${path.startsWith("/") ? path : `/${path}`}`;
+    return withBase(path);
   };
 
 
