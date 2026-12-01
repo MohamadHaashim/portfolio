@@ -94,6 +94,7 @@ import tgl from "../../../public/tgl.jpg"
 
 
 export default function Portfolio(setIsModalOpen,isModalOpen) {
+  
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
   const projects = [

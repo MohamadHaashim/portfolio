@@ -475,6 +475,34 @@ export default function ProjectCard({
     };
   }, [isOpen]);
 
+  
+  const getAssetPath = (path) => {
+    if (!path) return "";
+
+    // Handle imported Next.js image objects
+    if (typeof path === "object" && path.src) {
+      path = path.src;
+    }
+
+    // Handle non-string values safely
+    if (typeof path !== "string") {
+      console.error("Invalid image path:", path);
+      return "";
+    }
+
+    // External image URLs
+    if (path.startsWith("http://") || path.startsWith("https://")) {
+      return path;
+    }
+
+    // Local development and GitHub Pages
+    const basePath =
+      process.env.NODE_ENV === "production" ? "/profolio" : "";
+
+    return `${basePath}${path.startsWith("/") ? path : `/${path}`}`;
+  };
+
+
   return (
     <>
       {/* Card */}
@@ -496,7 +524,7 @@ export default function ProjectCard({
           </div>
 
           <Image
-            src={logo}
+            src={getAssetPath(logo)}
             alt={title}
             width={64}
             height={64}

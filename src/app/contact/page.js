@@ -311,30 +311,39 @@ export default function Contact() {
             )}
 
             {/* SEND BUTTON */}
-            <button
-              type="submit"
-              disabled={isSending}
-              className="relative overflow-hidden w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#fba85a] to-[#f87295] text-white py-3 rounded-xl font-semibold hover:scale-[1.02] transition duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
+            
+<button
+  type="submit"
+  disabled={isSending}
+  className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#fba85a] to-[#f87295] px-5 py-3.5 font-semibold text-white shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100"
+>
+  <span
+    className={`transition-all duration-300 ${
+      isSending
+        ? "translate-y-3 opacity-0"
+        : "translate-y-0 opacity-100"
+    }`}
+  >
+    Send Message
+  </span>
 
-              <span
-                className={`transition-all duration-300 ${
-                  isSending
-                    ? "opacity-0 -translate-y-4"
-                    : "opacity-100"
-                }`}
-              >
-                Send Message
-              </span>
+  <Send
+    size={19}
+    className={`transition-all duration-500 ${
+      isSending
+        ? "translate-x-8 -translate-y-8 rotate-45 opacity-0"
+        : "translate-x-0 translate-y-0 rotate-0 opacity-100 group-hover:translate-x-1"
+    }`}
+  />
 
-              <Send
-                size={20}
-                className={`absolute transition-all duration-700 ease-in-out ${
-                  isSending
-                    ? "translate-x-[180px] -translate-y-8 opacity-0"
-                    : "translate-x-0 opacity-100"
-                }`}
-              />
+  {isSending && (
+    <span className="absolute inset-0 flex items-center justify-center gap-2">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      <span>Sending...</span>
+    </span>
+  )}
+{/* </button> */}
+
 
               {isSending && (
                 <span className="absolute animate-pulse">
