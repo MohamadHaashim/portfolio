@@ -111,6 +111,7 @@ function TabletClock() {
 
 export default function Page() {
   const [isMobile, setIsMobile] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const [tabletScale, setTabletScale] = useState(1);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -123,6 +124,7 @@ export default function Page() {
       const width = window.innerWidth;
 
       setIsMobile(width < 768);
+      setIsCompact(width < 1024);
 
       if (width >= 768) {
         const availableWidth = width - 48;
@@ -432,7 +434,9 @@ export default function Page() {
           }}
           viewport={{
             once: false,
-            amount: 0.3,
+            // On narrow/short screens the stacked Contact section is taller than
+            // the viewport, so a 30% threshold could never be reached.
+            amount: isCompact ? 0.05 : 0.3,
           }}
         >
           <Contact />
@@ -455,8 +459,10 @@ export default function Page() {
             aria-label="Scroll to top"
             className="
               fixed
-              bottom-6
-              right-6
+              bottom-4
+              right-4
+              sm:bottom-6
+              sm:right-6
               w-14
               h-14
               flex

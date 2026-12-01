@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
@@ -462,7 +462,7 @@ function SkillCard({ s, i, isVisible }) {
             }
       }
     >
-      <div className="relative h-full min-h-[260px] overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-lg transition-shadow duration-300 group-hover:shadow-xl">
+      <div className="relative h-full min-h-[260px] overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 pb-16 sm:p-5 sm:pb-16 lg:pb-5 shadow-lg transition-shadow duration-300 group-hover:shadow-xl">
 
         {/* TOP ACCENT */}
         <span
@@ -596,8 +596,19 @@ function SkillCard({ s, i, isVisible }) {
 export default function Skills() {
   const sectionRef = useRef(null);
 
+  // The section is very tall on phones (1-2 columns), so a 15% threshold may
+  // never be met on a short screen; use "some" below the desktop breakpoint.
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const update = () => setCompact(window.innerWidth < 1024);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
   const isVisible = useInView(sectionRef, {
-    amount: 0.15,
+    amount: compact ? "some" : 0.15,
     once: false,
   });
 
@@ -608,7 +619,7 @@ export default function Skills() {
     >
       <SectionTitle title="Skills" />
 
-      <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 mt-8 items-stretch">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 mt-8 items-stretch">
         {skills.map((s, i) => (
           <SkillCard
             key={s.name}

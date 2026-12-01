@@ -17,9 +17,10 @@ import edisonawardslogo from "../../../public/Edisonawaredslogo.webp";
 import provetlogo from "../../../public/provetlogo.png";
 import Adsautomationlogo from "../../../public/ADSAUTOMATION.png";
 import adminportallogo from "../../../public/ADMINPORTALlogo.png";
+// import mohdhaashim from "../../../public/Mohamad_Haashim_01.pdf"
 
 /* Resume PDF */
-const RESUME_FILE = "/Mohamad-Haashim-Resume.pdf";
+const RESUME_FILE = `${process.env.NODE_ENV === "production" ? "/portfolio" : ""}/Mohamad_Haashim_01.pdf`;
 const RESUME_DOWNLOAD_NAME = "Mohamad-Haashim-Resume.pdf";
 
 export default function Resume() {
@@ -160,7 +161,8 @@ export default function Resume() {
 
     // Move button from top to bottom
     const minTop = 200;
-    const maxTop = viewportHeight - 200;
+    // Never let maxTop fall below minTop (short / landscape screens)
+    const maxTop = Math.max(minTop, viewportHeight - 200);
 
     downloadTop.set(
       minTop + progress * (maxTop - minTop)
@@ -575,7 +577,7 @@ export default function Resume() {
               ======================================= */
 
               <div
-                className={`flex items-center gap-30 lg:gap-40 xl:gap-50 ${
+                className={`flex items-center gap-30 lg:gap-16 min-[1150px]:gap-40 xl:gap-50 ${
                   index % 2 === 0
                     ? "flex-row"
                     : "flex-row-reverse"

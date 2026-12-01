@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { SettingsButton, SettingsPanel } from "./SettingsMenu";
 
@@ -21,6 +21,29 @@ export default function Navbar() {
   // settings panel (theme + font size)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  // wrapper ref: lets the mobile menu close on outside tap / Escape
+  const wrapperRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const onPointerDown = (e) => {
+      if (wrapperRef.current?.contains(e.target)) return;
+      setMobileOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
 
 
   useEffect(() => {
@@ -95,7 +118,7 @@ export default function Navbar() {
   ];
 
   return (
-    <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50">
+    <div ref={wrapperRef} className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50">
       {/* Navbar Container */}
       <div
         className={`
@@ -108,7 +131,7 @@ export default function Navbar() {
 
           ${
             expandNavbar
-              ? "w-[75vw] sm:w-[90vw] lg:w-[1150px] px-4 sm:px-6 lg:px-8 py-3 lg:py-4 rounded-full"
+              ? "w-[75vw] sm:w-[90vw] lg:w-[min(1150px,94vw)] px-4 sm:px-6 lg:px-8 py-3 lg:py-4 rounded-full"
               : "w-[140px] px-5 py-4 rounded-full"
           }
         `}
@@ -257,15 +280,15 @@ export default function Navbar() {
 
       {/* ================= MOBILE MENU ================= */}
       {!isDesktop && mobileOpen && (
-        <div className="app-nav-menu mt-3 w-[75vw] mx-auto bg-white/90 backdrop-blur-xl shadow-xl rounded-2xl p-4">
-          <div className="flex flex-col gap-4">
+        <div className="app-nav-menu mt-3 w-[75vw] sm:w-[90vw] max-w-[520px] mx-auto bg-white/90 backdrop-blur-xl shadow-xl rounded-2xl p-4 max-h-[calc(100svh-6rem)] overflow-y-auto">
+          <div className="flex flex-col gap-1">
             {navItems.map((item, index) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={() => setMobileOpen(false)}
                 className={`
-                  text-sm font-medium
+                  block py-2.5 text-sm font-medium
                   ${
                     activeSection === item.id
                       ? "text-pink-500"

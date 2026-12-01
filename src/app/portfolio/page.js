@@ -558,7 +558,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
       <SectionTitle title="Portfolio" />
 
       <motion.div
-        className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+        className="grid grid-cols-1 min-[480px]:grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: false, amount: 0.1 }}

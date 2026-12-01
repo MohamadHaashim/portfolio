@@ -104,7 +104,7 @@ export function SettingsPanel({ open, onClose }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="settings-panel max-h-[80vh] w-full origin-top overflow-y-auto rounded-2xl p-4 shadow-2xl sm:p-5"
+            className="settings-panel max-h-[calc(100svh-6.5rem)] w-full origin-top overflow-y-auto rounded-2xl p-4 shadow-2xl sm:p-5"
           >
             {/* HEADER */}
             <div className="flex items-center justify-between">

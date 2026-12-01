@@ -4,6 +4,11 @@ import Navbar from "../app/components/navebar";
 import "../app/styles/globals.css";
 import { ThemeProvider } from "../app/components/ThemeProvider";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata = {
   title: "Haashim Portfolio",
   description: "Personal portfolio of Mohamad Haashim",
@@ -143,7 +148,7 @@ export default function RootLayout({ children }) {
           <div className="relative z-10">
             <Navbar />
 
-            <main className="pt-20 max-w-[90%] h-full mx-auto px-2">
+            <main className="pt-20 max-w-[94%] md:max-w-[90%] h-full mx-auto px-2">
               {children}
             </main>
           </div>

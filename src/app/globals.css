@@ -44,12 +44,32 @@ html {
   --font-mono: var(--font-geist-mono);
 }
 
+/* Prevent iOS from inflating text in landscape */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+/* Fallback for browsers without overflow: clip (older Safari) */
+@supports not (overflow: clip) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Media never exceeds its container */
+img,
+video,
+canvas {
+  max-width: 100%;
 }
 
 /* Professional page background: soft brand glows + subtle dot grid */

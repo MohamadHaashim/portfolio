@@ -224,7 +224,7 @@ export default function HomeSection() {
           {/* Animated role */}
           <motion.p
             variants={item}
-            className="mt-4 h-8 text-lg sm:text-2xl font-semibold text-slate-100"
+            className="mt-4 min-h-8 text-lg sm:text-2xl font-semibold text-slate-100"
           >
             {role}
             <span className="ml-0.5 inline-block w-[2px] h-6 align-middle bg-[#f87295] animate-pulse" />

@@ -107,7 +107,7 @@ function ProjectModal({
         className="relative flex h-[94svh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:h-[90svh] lg:h-[84svh]"
       >
         {/* Header */}
-        <header className="relative flex items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
+        <header className="relative flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 sm:py-4">
           <Image
             src={logo}
             alt=""
@@ -120,7 +120,7 @@ function ProjectModal({
             <p className="truncate text-xs text-gray-500 sm:text-sm">{application}</p>
              
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500">
+          <div className="order-last flex basis-full flex-wrap gap-x-5 gap-y-1 text-xs text-gray-500 sm:text-sm md:order-none md:basis-auto">
                 {date && (
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarDays size={15} className="text-[#f87295]" />

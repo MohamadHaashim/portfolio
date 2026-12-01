@@ -111,12 +111,12 @@ export default function Contact() {
     <section className="py-20">
       <SectionTitle title="Contact" />
 
-      <div className="grid lg:grid-cols-2 gap-10">
+      <div className="grid lg:grid-cols-2 gap-6 sm:gap-10">
 
         {/* LEFT SIDE */}
-        <div className="bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+        <div className="min-w-0 bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-5 sm:p-8">
 
-          <h3 className="text-3xl font-bold mb-4">
+          <h3 className="text-2xl sm:text-3xl font-bold mb-4">
             Let's Work Together
           </h3>
 
@@ -131,7 +131,7 @@ export default function Contact() {
             {/* EMAIL */}
             <div className="flex items-center gap-4">
 
-              <div className="bg-indigo-100 p-3 rounded-full">
+              <div className="bg-indigo-100 p-3 rounded-full shrink-0">
                 <Mail className="text-indigo-600" />
               </div>
 
@@ -142,11 +142,11 @@ export default function Contact() {
                     "email"
                   )
                 }
-                className="cursor-pointer"
+                className="min-w-0 cursor-pointer"
               >
                 <h4 className="font-semibold">Email</h4>
 
-                <p className="text-gray-500">
+                <p className="text-gray-500 text-sm sm:text-base [overflow-wrap:anywhere]">
                   mohamadhaashim006@gmail.com
                 </p>
 
@@ -162,7 +162,7 @@ export default function Contact() {
             {/* PHONE */}
             <div className="flex items-center gap-4">
 
-              <div className="bg-indigo-100 p-3 rounded-full">
+              <div className="bg-indigo-100 p-3 rounded-full shrink-0">
                 <Phone className="text-indigo-600" />
               </div>
 
@@ -170,7 +170,7 @@ export default function Contact() {
                 onClick={() =>
                   handleCopy("+91 7639745337", "phone")
                 }
-                className="cursor-pointer"
+                className="min-w-0 cursor-pointer"
               >
                 <h4 className="font-semibold">Phone</h4>
 
@@ -190,11 +190,11 @@ export default function Contact() {
             {/* LOCATION */}
             <div className="flex items-center gap-4">
 
-              <div className="bg-indigo-100 p-3 rounded-full">
+              <div className="bg-indigo-100 p-3 rounded-full shrink-0">
                 <MapPin className="text-indigo-600" />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <h4 className="font-semibold">Location</h4>
 
                 <p className="text-gray-500">
@@ -229,7 +229,7 @@ export default function Contact() {
         </div>
 
         {/* RIGHT SIDE FORM */}
-        <div className="bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+        <div className="min-w-0 bg-gradient-to-br from-[#fba85a]/15 to-[#f87295]/15 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-5 sm:p-8">
 
           <form
             ref={formRef}
@@ -383,7 +383,7 @@ export default function Contact() {
               src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d307.907207878161!2d79.81284457677417!3d11.160738236869836!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sin!4v1782677638081!5m2!1sen!2sin"
               width="100%"
               height="500"
-              style={{ border: 0 }}
+              style={{ border: 0, height: "min(500px, 70svh)", minHeight: 260 }}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
