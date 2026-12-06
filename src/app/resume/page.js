@@ -706,14 +706,12 @@ export default function Resume() {
           Visible only inside Resume section
       -------------------------------------------- */}
 
-      <AnimatePresence>
+     
+<AnimatePresence>
   {showDownload && (
     <motion.div
       initial={{ opacity: 0, x: 40 }}
-      animate={{
-        opacity: 1,
-        x: 0,
-      }}
+      animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 40 }}
       transition={{ duration: 0.25 }}
       className="fixed right-4 sm:right-6 lg:right-10 z-[100]"
@@ -729,17 +727,78 @@ export default function Resume() {
         title="Download resume"
         className="group flex flex-col items-center gap-2"
       >
-        <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#fba85a] to-[#f87295] text-white shadow-[0_10px_30px_rgba(248,114,149,0.45)] transition-all duration-300 group-hover:scale-110">
-          <Download size={24} />
+        {/* Animated circular button */}
+        <span
+          className="
+            relative flex h-12 w-12 sm:h-14 sm:w-14
+            items-center justify-center
+            rounded-full overflow-hidden
+            border border-white/30
+            bg-gradient-to-br from-[#fba85a] to-[#f87295]
+            shadow-[0_10px_30px_rgba(248,114,149,0.45)]
+            transition-transform duration-300
+            group-hover:scale-110
+          "
+        >
+          {/* Liquid fill */}
+          <span
+            className="
+              absolute inset-0 top-full
+              bg-gradient-to-t
+              from-[#fba85a]
+              via-[#f87295]
+              to-[#fba85a]
+              transition-[top] duration-700
+              ease-in-out
+              group-hover:top-0
+            "
+          />
+
+          {/* Wave effect */}
+          <span
+            className="
+              absolute -left-1/2 top-full
+              h-5 w-[200%]
+              rounded-[45%]
+              bg-white/35
+              opacity-0
+              transition-all duration-700
+              group-hover:top-[-5px]
+              group-hover:opacity-100
+              group-hover:animate-[liquidWave_2s_linear_infinite]
+            "
+          />
+
+          {/* Download icon */}
+          <Download
+            size={24}
+            className="
+              relative z-10 text-white
+              transition-transform duration-500
+              group-hover:translate-y-1
+              group-hover:scale-110
+            "
+          />
         </span>
 
-        <span className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-white whitespace-nowrap">
+        {/* Button label */}
+        <span
+          className="
+            text-[10px] sm:text-xs
+            font-semibold
+            text-gray-700 dark:text-white
+            whitespace-nowrap
+            transition-colors duration-300
+            group-hover:text-[#f87295]
+          "
+        >
           Download CV
         </span>
       </a>
     </motion.div>
   )}
 </AnimatePresence>
+
     </section>
   );
 }

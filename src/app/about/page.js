@@ -292,6 +292,7 @@ export default function AboutSection({ compact = false }) {
 
                   {/* DESCRIPTION */}
 
+                 
                   <p
                     className="
                       text-sm sm:text-base md:text-lg
@@ -305,13 +306,23 @@ export default function AboutSection({ compact = false }) {
                     <strong className="font-bold">
                       {PROFILE.name}
                     </strong>
-                    , a passionate frontend developer with experience in{" "}
+                    , a passionate{" "}
                     <strong className="font-bold">
-                      React.js, React Native, and Tailwind CSS
+                      Full Stack Developer
                     </strong>
-                    . I love building modern web and mobile applications
-                    with clean design and smooth user experience.
+                    {" "}with experience in building modern web and mobile applications
+                    using{" "}
+                    <strong className="font-bold">
+                      React.js, React Native, Next.js, and Tailwind CSS
+                    </strong>
+                    . I also work with backend technologies like{" "}
+                    <strong className="font-bold">
+                      Python, Django, and REST APIs
+                    </strong>
+                    , focusing on developing scalable applications, efficient backend
+                    solutions, and seamless user experiences.
                   </p>
+
 
                 </div>
               )}

@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "../app/components/navebar";
 import "../app/styles/globals.css";
 import { ThemeProvider } from "../app/components/ThemeProvider";
+import AvatarCompanion from "../../src/avatar/AvatarCompanion";
 
 export const viewport = {
   width: "device-width",
@@ -152,6 +153,9 @@ export default function RootLayout({ children }) {
               {children}
             </main>
           </div>
+
+          {/* Interactive avatar (fixed, bottom-left) */}
+          <AvatarCompanion />
 
         </ThemeProvider>
 

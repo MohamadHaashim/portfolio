@@ -92,6 +92,8 @@ import pql from "../../../public/pql.jpg"
 import gdl from "../../../public/gdl.jpg"
 import tgl from "../../../public/tgl.jpg"
 
+import noimagefound from "../../../public/no_Image_Found.png"
+
 
 export default function Portfolio(setIsModalOpen,isModalOpen) {
   
@@ -271,14 +273,14 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
             Understanding React project architecture.Managing component state effectively.Creating and integrating API functions.Working with Bootstrap grid systems and responsive layouts.Configuring project dependencies and development environments.`,
       responsibilities:`Created the Admin Portal using React.tsx.Built job creation and job management modules.Implemented candidate listing and filtering functionality.Integrated APIs to synchronize website and portal data.Developed forms and validation for job postings and candidate management.Worked on dashboard components and responsive layouts using Bootstrap.Collaborated with team members to maintain and enhance portal functionality.`,
       link: "#" ,
-      image:[adminportallogo,Adsautomationlogo,klassridelogo,provetlogo,E_commerce],
+      image:[noimagefound],
       
 
     },
     { 
       logo:waml,
       title: "Whats App Marketing", 
-      shortdes: "Job application management",
+      shortdes: "What's App Telemarking",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
       application:"Web Application",
@@ -329,7 +331,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:qmc,
       title: "Qatar medical center", 
-      shortdes: "Job application management",
+      shortdes: "Medical Appointment for Visa",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
       application:"Web Application",
@@ -361,7 +363,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:eas,
       title: "Employee Attendance", 
-      shortdes: "Job application management",
+      shortdes: "Employee Management",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
       application:"Web Application",
@@ -393,7 +395,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:hswnl,
       title: "HS wondernest", 
-      shortdes: "Job application management",
+      shortdes: "Interesting Games for Children",
        application:"Mobile Application",
       // technologies: "Web Application",
       desc: "Developed an admin portal using React.js to manage job applications and company vacancies.Implemented functionality to capture and store resumes submitted by visitors through the company website.Enabled real-time syncing of posted job vacancies, ensuring they are displayed automatically on the company site.Designed admin features to create, update, and manage job postings efficiently.Focused on streamlining the recruitment process and improving communication between applicants and HR.", 
@@ -402,14 +404,14 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
       link: "#" ,
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
-      image:[adminportallogo,Adsautomationlogo,klassridelogo,provetlogo,E_commerce],
+      image:[noimagefound],
       difficuties:"google maping getting harder bottomsheet getting harder then Rest API will be slowed"
 
     },
     { 
       logo:tgl,
       title: "Tinny Genius", 
-      shortdes: "Job application management",
+      shortdes: "Interesting Games for Children",
        application:"Mobile Application",
         technologies: [
         {
@@ -443,7 +445,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:pql,
       title: "pen Queen", 
-      shortdes: "Job application management",
+      shortdes: "Women's Wear Billing Application",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
        application:"Web Application",
@@ -475,7 +477,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:gdl,
       title: "Green Drat Website", 
-      shortdes: "Job application management",
+      shortdes: "Builder Website",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
        application:"Web Application",
@@ -509,7 +511,7 @@ export default function Portfolio(setIsModalOpen,isModalOpen) {
     { 
       logo:gdl,
       title: "Green Drat Admin", 
-      shortdes: "Job application management",
+      shortdes: "Builder Admin Portal",
       date: "05/2024- 07/2024",
       Location:"Chennai, Tamilnadu",
        application:"Web Application",

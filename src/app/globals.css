@@ -558,3 +558,20 @@ html[data-cursor="accent"] input:disabled {
   cursor: not-allowed;
 }
 
+/* Light Theme */
+
+@keyframes liquidWave {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateX(-25%) rotate(180deg);
+  }
+
+  100% {
+    transform: translateX(0) rotate(360deg);
+  }
+}
+
+

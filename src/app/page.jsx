@@ -110,38 +110,68 @@ function TabletClock() {
 ========================================== */
 
 export default function Page() {
-  const [isMobile, setIsMobile] = useState(false);
+  // const [isMobile, setIsMobile] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
-  const [tabletScale, setTabletScale] = useState(1);
+  // const [tabletScale, setTabletScale] = useState(1);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   /* ==========================================
      RESPONSIVE TABLET SCALE
   ========================================== */
 
-  useEffect(() => {
-    const update = () => {
-      const width = window.innerWidth;
+  const portfolioRef = useRef(null);
 
-      setIsMobile(width < 768);
-      setIsCompact(width < 1024);
+const [containerWidth, setContainerWidth] = useState(0);
 
-      if (width >= 768) {
-        const availableWidth = width - 48;
-        const scale = Math.min(1, availableWidth / FRAME_WIDTH);
+useEffect(() => {
+  const element = portfolioRef.current;
 
-        setTabletScale(scale);
-      }
-    };
+  if (!element) return;
 
-    update();
+  const resizeObserver = new ResizeObserver((entries) => {
+    const width = entries[0].contentRect.width;
+    setContainerWidth(width);
+  });
 
-    window.addEventListener("resize", update);
+  resizeObserver.observe(element);
 
-    return () => {
-      window.removeEventListener("resize", update);
-    };
-  }, []);
+  return () => {
+    resizeObserver.disconnect();
+  };
+}, []);
+
+// Responsive frame selection
+const isMobile = containerWidth < 768;
+
+// Automatically scale tablet frame
+const tabletScale = Math.min(
+  1,
+  Math.max(0.1, (containerWidth - 32) / FRAME_WIDTH)
+);
+
+  // useEffect(() => {
+  //   const update = () => {
+  //     const width = window.innerWidth;
+
+  //     setIsMobile(width < 768);
+  //     setIsCompact(width < 1024);
+
+  //     if (width >= 768) {
+  //       const availableWidth = width - 48;
+  //       const scale = Math.min(1, availableWidth / FRAME_WIDTH);
+
+  //       setTabletScale(scale);
+  //     }
+  //   };
+
+  //   update();
+
+  //   window.addEventListener("resize", update);
+
+  //   return () => {
+  //     window.removeEventListener("resize", update);
+  //   };
+  // }, []);
 
   /* ==========================================
      SCROLL TO TOP
@@ -185,6 +215,11 @@ export default function Page() {
      RENDER
   ========================================== */
 
+  const mobileScale = Math.min(
+  1,
+  Math.max(0.1, (containerWidth - 32) / 390)
+);
+
   return (
     <>
       <SmoothScroll />
@@ -204,137 +239,216 @@ export default function Page() {
             ABOUT
         ========================================== */}
 
-        <ScrollExit>
-          <motion.section
-            id="mohamad-haashim/about"
-            className="flex justify-center mt-10"
-            initial={{
-              opacity: 0,
-              scale: 0.9,
-              y: -80,
+        
+<ScrollExit>
+  <motion.section
+    ref={portfolioRef}
+    id="mohamad-haashim/about"
+    className="w-full flex justify-center mt-10"
+    initial={{
+      opacity: 0,
+      scale: 0.9,
+      y: -80,
+    }}
+    whileInView={{
+      opacity: 1,
+      scale: 1,
+      y: 0,
+    }}
+    transition={{
+      duration: 1,
+      ease: "easeOut",
+    }}
+    viewport={{
+      once: false,
+      amount: 0.4,
+    }}
+  >
+    {isMobile ? (
+  /* Mobile Device Frame */
+  <motion.div
+    key="mobile-frame"
+    className="relative w-full flex justify-center"
+    style={{
+      height: `${780 * mobileScale}px`,
+    }}
+    initial={{ opacity: 0, scale: 0.95 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{ duration: 0.35 }}
+  >
+    <div
+      style={{
+        width: "390px",
+        transformOrigin: "top center",
+        transform: `scale(${mobileScale})`,
+        position: "absolute",
+        top: 0,
+      }}
+    >
+      {/* Mobile Bezel */}
+      <div className="relative bg-black rounded-[42px] p-3 shadow-2xl">
+
+        {/* Mobile Status Bar */}
+        <div className="flex justify-between items-center bg-black text-white px-5 py-3 text-xs rounded-t-[32px]">
+          <span>9:41</span>
+
+          <div className="flex items-center gap-2">
+            <span>📶</span>
+            <span>📡</span>
+            <span>🔋78%</span>
+          </div>
+        </div>
+
+        {/* Camera / Dynamic Island */}
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20">
+          <div className="w-20 h-5 bg-black rounded-full" />
+        </div>
+
+        {/* Mobile Screen */}
+        <div
+          className="relative bg-white w-full h-[680px] rounded-[28px] overflow-y-auto overflow-x-hidden"
+          data-lenis-prevent
+        >
+          {/* Background Image */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{
+              backgroundImage: `url(${homeBg.src})`,
             }}
-            whileInView={{
-              opacity: 1,
-              scale: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 1,
-              ease: "easeOut",
-            }}
-            viewport={{
-              once: false,
-              amount: 0.4,
-            }}
-          >
-            {isMobile ? (
-              /* Mobile Layout */
-              <div className="w-full px-4">
-                <About />
+          />
+
+          {/* Background Overlay */}
+          <div
+            aria-hidden="true"
+            className="about-image-overlay absolute inset-0"
+          />
+
+          {/* About Content */}
+          <div className="relative z-10 px-1 py-4">
+            <About compact />
+          </div>
+        </div>
+
+        {/* Mobile Bottom Navigation */}
+        <div className="flex justify-center items-center bg-black py-3 rounded-b-[32px]">
+          <div className="w-24 h-1 bg-white rounded-full" />
+        </div>
+
+      </div>
+    </div>
+  </motion.div>
+    ) : (
+      /* Tablet Frame */
+      <motion.div
+        key="tablet-frame"
+        className="relative w-full flex justify-center"
+        style={{
+          height: `${660 * tabletScale}px`,
+        }}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35 }}
+      >
+        <div
+          style={{
+            width: `${FRAME_WIDTH}px`,
+            transformOrigin: "top center",
+            transform: `scale(${tabletScale})`,
+            position: "absolute",
+            top: 0,
+          }}
+        >
+          {/* Tablet Bezel */}
+          <div className="bg-black rounded-3xl p-4 shadow-2xl relative">
+
+            {/* Status Bar */}
+            <div className="flex justify-between items-center bg-black bg-opacity-30 text-white text-xs px-4 py-1 rounded-t-3xl">
+
+              <div className="flex items-center space-x-2 bg-gray-800 bg-opacity-70 px-3 py-1 rounded-full">
+                <span className="whitespace-nowrap">
+                  🔔 You have 3 new notifications
+                </span>
+
+                <span className="text-xs bg-red-500 px-2 py-0.5 rounded-full">
+                  3
+                </span>
               </div>
-            ) : (
-              /* Tablet / Desktop Layout */
+
+              <div className="flex items-end text-sm w-full justify-end space-x-3">
+                <TabletClock />
+              </div>
+
+              <div className="flex items-center space-x-3">
+                <span>📶</span>
+                <span>🔋78%</span>
+              </div>
+            </div>
+
+            {/* Camera Dot */}
+            <div className="absolute top-16 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-gray-800 rounded-full shadow-inner" />
+
+            {/* Tablet Content */}
+            <div
+              className="relative bg-white rounded-b-2xl w-[860px] h-[540px] px-14 py-6 overflow-y-auto"
+              data-lenis-prevent
+            >
+              {/* Background Image */}
               <div
-                className="relative w-full flex justify-center"
+                aria-hidden="true"
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
                 style={{
-                  height: `${660 * tabletScale}px`,
+                  backgroundImage: `url(${homeBg.src})`,
                 }}
-              >
-                <div
-                  style={{
-                    width: `${FRAME_WIDTH}px`,
-                    transformOrigin: "top center",
-                    transform: `scale(${tabletScale})`,
-                    position: "absolute",
-                    top: 0,
-                  }}
-                >
-                  {/* Tablet Bezel */}
-                  <div className="bg-black rounded-3xl p-4 shadow-2xl relative">
+              />
 
-                    {/* Status Bar */}
-                    <div className="flex justify-between items-center bg-black bg-opacity-30 text-white text-xs px-4 py-1 rounded-t-3xl">
-                      <div className="flex items-center space-x-2 bg-gray-800 bg-opacity-70 px-3 py-1 rounded-full">
-                        <span className="whitespace-nowrap">
-                          🔔 You have 3 new notifications
-                        </span>
+              {/* Image Overlay */}
+              <div
+                aria-hidden="true"
+                className="about-image-overlay absolute inset-0"
+              />
 
-                        <span className="text-xs bg-red-500 px-2 py-0.5 rounded-full">
-                          3
-                        </span>
-                      </div>
-
-                      <div className="flex items-end text-sm w-full justify-end space-x-3">
-                        <TabletClock />
-                      </div>
-
-                      <div className="flex items-center space-x-3">
-                        <span>📶</span>
-                        <span>🔋78%</span>
-                      </div>
-                    </div>
-
-                    {/* Camera Dot */}
-                    <div className="absolute top-16 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-gray-800 rounded-full shadow-inner" />
-
-                    {/* Tablet Content */}
-                    <div
-                      className="relative bg-white rounded-b-2xl w-[860px] h-[540px] px-14 py-6 overflow-y-auto"
-                      data-lenis-prevent
-                    >
-                      {/* Background Image */}
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                        style={{
-                          backgroundImage: `url(${homeBg.src})`,
-                        }}
-                      />
-
-                      {/* Image Overlay */}
-                      <div
-                        aria-hidden="true"
-                        className="about-image-overlay absolute inset-0"
-                      />
-
-                      {/* About Content */}
-                      <div className="relative z-10">
-                        <About compact />
-                      </div>
-                    </div>
-
-                    {/* Bottom Navigation */}
-                    <div className="flex justify-between items-center bg-black rounded-b-2xl p-2">
-                      <div className="relative">
-                        <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
-                          🏠︎
-                        </button>
-
-                        <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-                          3
-                        </span>
-                      </div>
-
-                      <div className="relative">
-                        <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
-                          ↩
-                        </button>
-
-                        <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-                          !
-                        </span>
-                      </div>
-
-                      <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
-                        ↻
-                      </button>
-                    </div>
-                  </div>
-                </div>
+              {/* About Content */}
+              <div className="relative z-10">
+                <About compact />
               </div>
-            )}
-          </motion.section>
-        </ScrollExit>
+            </div>
+
+            {/* Bottom Navigation */}
+            <div className="flex justify-between items-center bg-black rounded-b-2xl p-2">
+
+              <div className="relative">
+                <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
+                  🏠︎
+                </button>
+
+                <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
+                  3
+                </span>
+              </div>
+
+              <div className="relative">
+                <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
+                  ↩
+                </button>
+
+                <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
+                  !
+                </span>
+              </div>
+
+              <button className="text-white px-4 py-1 hover:bg-gray-700 rounded">
+                ↻
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </motion.div>
+    )}
+  </motion.section>
+</ScrollExit>
+
 
         {/* ==========================================
             SKILLS
